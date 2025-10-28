@@ -3,11 +3,9 @@ load_dotenv()
 
 from fastapi import FastAPI, Request, HTTPException, Response, Depends, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
 from core.services import redis
 import sentry
 from contextlib import asynccontextmanager
-from core.agentpress.thread_manager import ThreadManager
 from core.services.supabase import DBConnection
 from datetime import datetime, timezone
 from core.utils.config import config, EnvMode
@@ -15,9 +13,6 @@ import asyncio
 from core.utils.logger import logger, structlog
 import time
 from collections import OrderedDict
-
-from pydantic import BaseModel
-import uuid
 
 from core import api as core_api
 
@@ -31,6 +26,9 @@ import sys
 from core.services import email_api
 from core.triggers import api as triggers_api
 from core.services import api_keys_api
+from core.credentials import api as credentials_api
+from core.templates import api as template_api
+from core.composio_integration import api as composio_api
 
 
 if sys.platform == "win32":
@@ -187,8 +185,6 @@ from core.knowledge_base import api as knowledge_base_api
 api_router.include_router(knowledge_base_api.router)
 
 api_router.include_router(triggers_api.router)
-
-from core.composio_integration import api as composio_api
 api_router.include_router(composio_api.router)
 
 from core.google.google_slides_api import router as google_slides_router
